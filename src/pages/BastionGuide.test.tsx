@@ -130,6 +130,9 @@ describe('BastionGuide', () => {
     expect(within(poolSection!).getByText('Image')).toBeInTheDocument();
     expect(within(poolSection!).getByText('Boss')).toBeInTheDocument();
     expect(within(poolSection!).getByText('ID')).toBeInTheDocument();
+    expect(Array.from(poolSection!.querySelectorAll('col')).map((column) => column.style.width)).toEqual(
+      ['20%', '40%', '40%']
+    );
 
     const bossRow = within(poolSection!).getByText('Satan Morocc').closest('tr');
     expect(bossRow).not.toBeNull();

@@ -271,7 +271,7 @@ const MvpPoolTable = () => {
       </p>
       <Table
         headers={['Image', 'Boss', 'ID']}
-        columnWidths={[0.5, 1, 1]}
+        columnWidths={['20%', '40%', '40%']}
         rowBackgroundClassNames={mvpPool.map((_, index) =>
           index === currentMvpIndex ? MVP_FLOOR_ROW_CLASS : ''
         )}

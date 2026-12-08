@@ -66,7 +66,7 @@ describe('Home', () => {
     await waitFor(() => expect(services.fetchReplayApi).toHaveBeenCalled());
   });
 
-  it('handles unexpected errors during path normalization, including on retry', async () => {
+  it('keeps a successfully parsed replay when path normalization fails', async () => {
     const originalUrl = window.location.href;
     window.history.pushState({}, '', '/unexpected-path');
     const failure = new Error('history unavailable');
@@ -86,15 +86,13 @@ describe('Home', () => {
         target: { files: [new File(['data'], 'replay.rrf')] },
       });
 
-      expect(
-        await screen.findByText('An error occurred while parsing the replay.')
-      ).toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+      expect(screen.queryByText('An error occurred while parsing the replay.')).not.toBeInTheDocument();
       expect(screen.queryByText('Parsing your replay. Please wait.')).not.toBeInTheDocument();
-      expect(logError).toHaveBeenCalledWith('Unexpected error while parsing the replay:', failure);
-
-      fireEvent.click(screen.getByRole('button', { name: 'Click me to retry' }));
-      await waitFor(() => expect(logError).toHaveBeenCalledTimes(2));
-      expect(screen.getByText('An error occurred while parsing the replay.')).toBeInTheDocument();
+      expect(logError).toHaveBeenCalledWith(
+        'Unable to normalize replay path after parsing the replay:',
+        failure
+      );
     } finally {
       replaceState.mockRestore();
       logError.mockRestore();

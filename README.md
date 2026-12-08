@@ -89,6 +89,8 @@ openModal({
 
 The page renders three columns above the wave table: **Filters** contains the four checkboxes, **Legend** shows one row per `REMINDER_NOTES` entry, and **Current MVP** shows the image, name, and ID of the active weekly MVP selected from the final wave's `randomPool` by `getCurrentEntryIndex`. Below them is a compact, virtualised `Table` with `Wave`, `Mobs`, `MVPs`, and `Notes` columns. A wave with a `randomPool` also displays that selected MVP in its MVPs cell instead of its fixed MVP list.
 
+A separate **Wave N Boss Pool** table below the wave table lists every candidate in the final wave's `randomPool`, including its thumbnail and ID, and highlights the current weekly selection.
+
 On mobile viewports (below Tailwind's `md` breakpoint, detected via `useIsMobile`) the page flows naturally instead of fitting the viewport: the three columns stack vertically, the wave table renders without virtualization so the whole page scrolls as one, and the meteor timer iframe gets a fixed height below the guide content.
 
 - **Show only dangerous floor waves** (`showOnlyDangerousFloorWaves`) — keeps only waves flagged `isDangerousFloor`.

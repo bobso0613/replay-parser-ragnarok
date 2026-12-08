@@ -67,8 +67,13 @@ export const Home = () => {
       setParsedReplay(null);
       setIsError(true);
     } finally {
-      normalizeReplayPath();
-      setReplayIsParsing(false);
+      try {
+        normalizeReplayPath();
+      } catch (error) {
+        console.error('Unable to normalize replay path after parsing the replay:', error);
+      } finally {
+        setReplayIsParsing(false);
+      }
     }
   };
 
