@@ -31,7 +31,8 @@ const RedirectFromFallback = () => {
     const redirectPath = searchParams.get('redirect');
 
     if (redirectPath) {
-      navigate(redirectPath, { replace: true });
+      // BrowserRouter navigation is synchronous despite the shared void | Promise type.
+      void navigate(redirectPath, { replace: true });
     }
   }, [navigate, searchParams]);
 

@@ -65,4 +65,38 @@ describe('Home', () => {
     fireEvent.change(input, { target: { files: [new File(['data'], 'replay.rrf')] } });
     await waitFor(() => expect(services.fetchReplayApi).toHaveBeenCalled());
   });
+
+  it('keeps a successfully parsed replay when path normalization fails', async () => {
+    const originalUrl = window.location.href;
+    window.history.pushState({}, '', '/unexpected-path');
+    const failure = new Error('history unavailable');
+    const replaceState = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {
+      throw failure;
+    });
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(services.fetchReplayApi).mockResolvedValue(replay);
+
+    try {
+      render(
+        <MemoryRouter>
+          <Home />
+        </MemoryRouter>
+      );
+      fireEvent.change(screen.getByLabelText(/Select file/), {
+        target: { files: [new File(['data'], 'replay.rrf')] },
+      });
+
+      expect(await screen.findByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+      expect(screen.queryByText('An error occurred while parsing the replay.')).not.toBeInTheDocument();
+      expect(screen.queryByText('Parsing your replay. Please wait.')).not.toBeInTheDocument();
+      expect(logError).toHaveBeenCalledWith(
+        'Unable to normalize replay path after parsing the replay:',
+        failure
+      );
+    } finally {
+      replaceState.mockRestore();
+      logError.mockRestore();
+      window.history.replaceState({}, '', originalUrl);
+    }
+  });
 });
