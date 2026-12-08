@@ -164,7 +164,7 @@ const BastionWaveTable = () => {
             <img
               src={MONSTER_IMAGE_URL.replace('PLACEHOLDER_TEXT', `${mvpPoolDisplay.monsterId}`)}
               alt={mvpPoolDisplay.monsterName}
-              className="w-40 h-auto"
+              className="w-auto h-30"
               loading="lazy"
               referrerPolicy="no-referrer"
             />
@@ -183,7 +183,7 @@ const BastionWaveTable = () => {
           </div>,
         ]}
         enableVirtualization
-        virtualColumnWeights={[0.5, 3, 2, 1]}
+        virtualColumnWeights={[0.5, 3.5, 1.5, 1]}
         virtualRowHeight={30}
         virtualTableHeight={2000}
         compact
@@ -236,12 +236,68 @@ const BastionWaveTable = () => {
 };
 
 /**
+ * Final-wave boss pool table, backed by {@link useBastionMobs}.
+ *
+ * Lists every MVP in the last wave's `randomPool` with its thumbnail, name, and ID.
+ * Highlights the MVP selected by the weekly rotation.
+ * Renders nothing while the shared fetch is loading/errored (handled by
+ * {@link BastionWaveTable}) or when the final wave has no `randomPool`.
+ */
+const MvpPoolTable = () => {
+  const { waves, isLoading, hasError } = useBastionMobs();
+
+  if (isLoading || hasError) {
+    return null;
+  }
+
+  const finalWave = waves.at(-1);
+  const mvpPool = finalWave?.randomPool ?? [];
+
+  if (!finalWave || mvpPool.length === 0) {
+    return null;
+  }
+
+  const currentMvpIndex = getCurrentEntryIndex(mvpPool.length);
+
+  return (
+    <div className="text-slate-300">
+      <strong>Wave {finalWave.wave} Boss Pool:</strong>
+      <p className="mt-2 text-sm text-slate-200">
+        The final boss is randomly selected from the following pool each week:
+      </p>
+      <Table
+        headers={['Image', 'Boss', 'ID']}
+        columnWidths={[0.5, 1, 1]}
+        rowBackgroundClassNames={mvpPool.map((_, index) =>
+          index === currentMvpIndex ? MVP_FLOOR_ROW_CLASS : ''
+        )}
+        rows={mvpPool.map((monster) => [
+          monster.monsterId ? (
+            <img
+              src={MONSTER_IMAGE_URL.replace('PLACEHOLDER_TEXT', `${monster.monsterId}`)}
+              alt={monster.monsterName}
+              className="w-auto h-20"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+            />
+          ) : null,
+          monster.monsterName,
+          monster.monsterId,
+        ])}
+        className="w-full"
+      />
+    </div>
+  );
+};
+
+/**
  * Bastion guide page — displays the Bastion instance monster waves alongside a meteor timer.
  *
  * Handles two responsibilities:
  *
  * 1. **Wave/monster table** — {@link BastionWaveTable} reads shared data from
- *    {@link BastionMobsProvider} and renders it as a virtualised {@link Table}.
+ *    {@link BastionMobsProvider} and renders it as a virtualised {@link Table},
+ *    with the final wave's boss pool listed below it by {@link MvpPoolTable}.
  *
  * 2. **Viewport fitting** — the outer grid measures its own top offset and the site
  *    footer's height on mount/resize so its content fills the remaining viewport
@@ -292,12 +348,13 @@ export const BastionGuide = () => {
   return (
     <div
       ref={wrapperRef}
-      className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-[5fr_5fr]"
+      className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-[8fr_3fr]"
       style={sectionHeight ? { height: `${sectionHeight}px` } : undefined}
     >
-      <section aria-label="Bastion guide content" className="h-full overflow-hidden">
+      <section aria-label="Bastion guide content" className="h-full overflow-y-auto">
         <BastionMobsProvider>
           <BastionWaveTable />
+          <MvpPoolTable />
         </BastionMobsProvider>
       </section>
       <section className="h-full overflow-hidden">

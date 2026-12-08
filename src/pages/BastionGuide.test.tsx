@@ -113,6 +113,57 @@ describe('BastionGuide', () => {
     expect(within(currentMvp!).getByText('ID: 10')).toBeInTheDocument();
   });
 
+  it('lists the final wave boss pool with thumbnails and IDs', async () => {
+    vi.mocked(fetch).mockResolvedValue(okResponse(waves));
+
+    render(<BastionGuide />);
+
+    const heading = await screen.findByText('Wave 75 Boss Pool:');
+    const poolSection = heading.parentElement;
+    expect(poolSection).not.toBeNull();
+    expect(
+      within(poolSection!).getByText(
+        'The final boss is randomly selected from the following pool each week:'
+      )
+    ).toBeInTheDocument();
+    expect(within(poolSection!).getByText('Image')).toBeInTheDocument();
+    expect(within(poolSection!).getByText('Boss')).toBeInTheDocument();
+    expect(within(poolSection!).getByText('ID')).toBeInTheDocument();
+
+    const bossRow = within(poolSection!).getByText('Satan Morocc').closest('tr');
+    expect(bossRow).not.toBeNull();
+    const image = within(bossRow!).getByRole('img', { name: 'Satan Morocc' });
+    expect(image).toHaveAttribute('src', expect.stringContaining('10'));
+    expect(image).toHaveClass('h-20', 'w-auto');
+    expect(bossRow!.cells[0]).toContainElement(image);
+    expect(bossRow!.cells[1]).toHaveTextContent('Satan Morocc');
+    expect(bossRow!.cells[2]).toHaveTextContent('10');
+  });
+
+  it('highlights only the current weekly MVP in the boss pool', async () => {
+    const pool = [
+      { monsterId: 10, monsterName: 'Satan Morocc', isMvp: true },
+      { monsterId: 11, monsterName: 'Ifrit', isMvp: true },
+      { monsterId: 12, monsterName: 'Celia', isMvp: true },
+    ];
+    vi.mocked(fetch).mockResolvedValue(
+      okResponse([...waves.slice(0, -1), { ...waves[waves.length - 1], randomPool: pool }])
+    );
+
+    render(<BastionGuide />);
+
+    const currentMvp = (await screen.findByText('Current MVP:')).parentElement!;
+    const poolSection = (await screen.findByText('Wave 75 Boss Pool:')).parentElement!;
+    const currentName = within(currentMvp).getByRole('img').getAttribute('alt');
+
+    for (const monster of pool) {
+      const row = within(poolSection).getByText(monster.monsterName).closest('tr');
+      expect(row).not.toBeNull();
+      expect(row!.classList.contains('bg-yellow-300/10')).toBe(monster.monsterName === currentName);
+    }
+    expect(pool.some((monster) => monster.monsterName === currentName)).toBe(true);
+  });
+
   it('renders the meteor timer iframe', async () => {
     vi.mocked(fetch).mockResolvedValue(okResponse(waves));
 

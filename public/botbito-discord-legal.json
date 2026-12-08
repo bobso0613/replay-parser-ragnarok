@@ -1,13 +1,13 @@
 {
   "termsOfService": {
     "title": "Terms of Service",
-    "lastUpdated": "2026-11-02",
+    "lastUpdated": "2026-12-08",
     "intro": "These Terms of Service govern your use of the Botbito Discord application (the \"Bot\"). By installing, inviting, or using the Bot, you agree to these terms.",
     "sections": [
       {
         "heading": "Service",
         "paragraphs": [
-          "The Bot provides Discord commands for payout information, guild schedules, personal schedules, weekly cooldown summaries, channel-scoped signup sheets for organizing runs, and exports of confirmed signup rosters to configured payout forums. Signup sheets may include party configuration, roster sign-ups, reserves, instance type, character notes, confirmation status, notes, time zones, and scheduling. Features may be changed, suspended, or removed without notice.",
+          "The Bot provides Discord commands for payout information and summaries, payout statistics, payout releases and transfers, guild schedules, personal schedules, weekly cooldown summaries, and channel-scoped signup sheets for organizing runs. It can also help organizers manage payout exports, synchronize payout sheets, update export information, and send payout notifications. Signup sheets may include party configuration, roster sign-ups, reserves, instance type, character notes, confirmation status, notes, time zones, and scheduling. Features may be changed, suspended, or removed without notice.",
           "Server administrators may use administrator-only guild settings commands to configure schedule categories and channels, excluded or role-restricted channels, announcement channels, guild icons, and cooldown instance types and multipliers. These settings control how the Bot reads and presents information for that server.",
           "The Bot is provided for the communities configured by its operator. It is not affiliated with, endorsed by, or sponsored by Discord Inc."
         ]
@@ -38,7 +38,8 @@
         "heading": "Payout and schedule information",
         "paragraphs": [
           "Payout, schedule, and cooldown outputs are informational and are based on data made available to the Bot. They may be incomplete, delayed, or inaccurate. Confirm important information with the relevant guild administrator or payout contact before relying on it.",
-          "The Bot does not process payments, hold funds, or make payout decisions."
+          "The Bot does not process payments, hold funds, or make payout decisions. Payout releases, transfers between members, payout exports, and status changes operate on data or services made available to the Bot and may require confirmation or further action through the configured payout contact.",
+          "Payout notifications and participant summaries may identify payout recipients or amounts in Discord based on command results and notification preferences. Organizers and other authorized server members should use these features only for information they are permitted to view or distribute."
         ]
       },
       {
@@ -65,14 +66,15 @@
   },
   "privacyPolicy": {
     "title": "Privacy Policy",
-    "lastUpdated": "2026-11-02",
+    "lastUpdated": "2026-12-08",
     "intro": "This Privacy Policy explains how the Botbito Discord application (the \"Bot\") handles information when you install or use it.",
     "sections": [
       {
         "heading": "Information the Bot accesses",
         "paragraphs": [
           "The Bot receives Discord interaction and server information needed to respond to commands. This may include your Discord user ID, username, display name, server ID, server name, channel context, command name, and command options.",
-          "For configured payout servers, the Bot reads payout information from a connected Google Sheet and matches it to Discord tags. When a payout worksheet is configured, exports and later roster or vendor edits may also update that sheet with run details, vendor information, participant names and Discord tags, and roster data. For configured schedule servers, the Bot reads schedule messages and embeds from designated Discord channels, including schedule titles, times, signup and reserve entries, and character notes.",
+          "For configured payout servers, the Bot reads payout information from a connected Google Sheet and matches it to Discord tags or server members. It may store payout export and thread information, an export organizer's identity, participant identities and display names, tipped member identities and balances, and per-member payout notification preferences. The Bot may receive payout or transfer amounts, recipient choices, run totals, reimbursement totals, participant shares, and payout status selections.",
+          "For configured schedule servers, the Bot reads schedule messages and embeds from designated Discord channels, including schedule titles, times, signup and reserve entries, and character notes.",
           "For signup sheets created with the Bot's signup commands or interactive buttons, the Bot stores the guild and channel, run title, schedule, instance type, organizer identity and avatar, party sizes, notes, thumbnail and color settings, schedule and server time zones, roster slots, reserves, character notes, and confirmation status. It may also store the Discord user ID and display name of each signed-up or reserved member, including when an organizer manages a signup for another member. Unlike guild schedules, which are read live from Discord messages, signup sheet data is persisted by the Bot until the sheet is cleared or deleted.",
           "The Bot stores per-guild payout-export history to track forum posts and linked sheet updates. This history may include run titles and dates, vendor information, forum thread IDs, organizer and participant Discord IDs, roster contents, participant display names and Discord tags, and sheet synchronization status. The Bot also stores per-guild configuration set by administrators, which may include Discord guild, category, channel, and role IDs, configured guild icons, schedule source and announcement channels, excluded channels, role restrictions, payout worksheet mappings, and cooldown instance definitions."
         ]
@@ -80,7 +82,8 @@
       {
         "heading": "How information is used",
         "paragraphs": [
-          "The Bot uses this information to provide payout details and summaries, export confirmed signup rosters to configured payout forums, synchronize eligible roster and vendor changes with configured payout worksheets, provide accessible guild schedules and personal schedule DMs, calculate cooldown summaries, publish automatic schedule announcements, apply administrator guild configuration, and operate channel-scoped signup sheets.",
+          "The Bot uses this information to provide payout details, payout summaries and statistics, claimable-balance information, tip transfers and tip histories, payout release and export actions, payout notifications, accessible guild schedules, personal schedule DMs, cooldown summaries, help content, automatic schedule announcements, administrator guild configuration, and channel-scoped signup sheets.",
+          "Tip ledgers are used to record and display confirmed, pending, and rejected transfer attempts for the affected guild and to reduce duplicate or repeated transfers. Payout notification preferences are used to determine whether the Bot sends Ready payout DMs to a member in a particular guild.",
           "The Bot uses a member's Discord permissions and configured role restrictions to determine which schedule channels and entries can be included in a response. Signup-sheet actions use the invoking member's identity and the sheet's organizer and roster information to control edits such as adding, removing, swapping, marking confirmation status, changing character notes, scheduling, and notifying participants."
         ]
       },
@@ -94,15 +97,16 @@
       {
         "heading": "Sharing and disclosure",
         "paragraphs": [
-          "The Bot does not sell personal information. Information is disclosed through Discord when needed to deliver a command response, direct message, signup-sheet interaction, participant notification, scheduled announcement, or payout-forum export, according to the command's visibility and the permissions of the requesting member. Signup-sheet and exported rosters, notes, schedules, vendor details, and participant status may be visible to members who can view the relevant channel, forum, or messages.",
-          "Payout source data is accessed through the configured Google Sheets integration. When configured, the Bot also sends run, vendor, and participant roster information to the mapped payout worksheet and may read worksheet data needed to update it. Discord and Google process information under their respective terms and privacy policies."
+          "The Bot does not sell personal information. Information is disclosed through Discord only when needed to deliver a command response, direct message, signup-sheet interaction, payout or tip result, participant notification, payout summary or statistic, or scheduled announcement, according to the visibility selected by the command and the permissions of the requesting member. Payout and tip results may identify member names or amounts. Signup-sheet rosters, notes, schedules, and participant status may be visible to members who can view the signup channel and its messages.",
+          "Payout source data is accessed through the configured Google Sheets integration. Discord and Google process information under their respective terms and privacy policies."
         ]
       },
       {
         "heading": "Retention and security",
         "paragraphs": [
           "The Bot retains operational information only for as long as reasonably necessary to operate, troubleshoot, maintain, and secure the Bot, unless a longer period is required by law.",
-          "Signup sheet data (including roster, reserves, character notes, confirmation status, schedules, notes, and related member Discord IDs and display names) is retained until the sheet is cleared or deleted, such as through the Bot's clear or delete signup commands. Payout-export history and linked sheet synchronization records are retained for export tracking, retries, and related payout operations; they do not have a fixed automatic expiration. Per-guild schedule, payout worksheet, and cooldown configuration is retained while configured for the guild and until it is changed or removed by an authorized administrator or the operator.",
+          "Signup sheet data (including roster, reserves, character notes, confirmation status, schedules, notes, and related member Discord IDs and display names) is retained until the sheet is cleared or deleted, such as through the Bot's clear or delete signup commands. Per-guild schedule and cooldown configuration is retained while configured for the guild and until it is changed or removed by an authorized administrator or the operator.",
+          "Tip ledger entries are retained to preserve confirmed and reconciliation-related payout transfer records, and may include interaction, guild, sender and recipient identifiers and names, amount, date, and status. Payout export history and organizer or participant identity information is retained to support synchronization, payout status actions, notification delivery, and export recovery. Per-guild notification preferences are retained while they are enabled or disabled by the member and until the preference is removed or the guild data is deleted.",
           "The operator uses reasonable measures to protect the Bot's configuration and connected-service credentials. No system can guarantee absolute security."
         ]
       },
