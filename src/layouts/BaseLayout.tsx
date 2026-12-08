@@ -20,9 +20,9 @@ export const BaseLayout = () => {
     <div className="flex h-screen overflow-hidden">
       <div className="flex h-full w-full flex-col overflow-hidden">
         <Header logoText={logoText} routes={[]} />
-        <div className="h-full w-full flex-1 overflow-auto bg-secondary_bg px-8 pt-4">
+        <div className="h-full w-full flex-1 overflow-auto bg-secondary_bg px-3 pt-4 md:px-8">
           <div className="overflow-hidden rounded-lg ">
-            <div className="p-5 bg-gray-950/60">
+            <div className="p-3 md:p-5 bg-gray-950/60">
               <Outlet />
             </div>
             <Footer />

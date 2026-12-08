@@ -1,8 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react';
+import { act, render, fireEvent, waitFor } from '@testing-library/react';
 import PlayerDetailContent, { type PlayerDetailContentProps } from './PlayerDetailContent';
 import ReplayBreakdown from './ReplayBreakdown';
+import HorizontalTabs from './HorizontalTabs';
+import Table from './Table';
+import type { TableProps } from '@/types';
 
 const openModal = vi.hoisted(() => vi.fn());
 
@@ -29,6 +32,48 @@ describe('ReplayBreakdown', () => {
     mobDb: null,
     fileName: 'test.replay',
   };
+
+  it('switches breakdown tables between page scrolling and virtualization at the mobile breakpoint', async () => {
+    let changeListener: ((event: MediaQueryListEvent) => void) | undefined;
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockReturnValue({
+        matches: false,
+        addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+          changeListener = listener;
+        },
+        removeEventListener: vi.fn(),
+      })
+    );
+
+    try {
+      render(<ReplayBreakdown {...defaultProps} />);
+      await waitFor(() => expect(changeListener).toBeDefined());
+
+      const expectVirtualization = (enabled: boolean) => {
+        const props = vi.mocked(HorizontalTabs).mock.lastCall?.[0];
+        expect(props).toBeDefined();
+        for (const id of ['players', 'monsters', 'skills', 'items']) {
+          const tab = props!.tabs.find((entry) => entry.id === id);
+          expect(tab).toBeDefined();
+          const content = tab!.content as React.ReactElement<{ children: React.ReactNode }>;
+          const table = React.Children.toArray(content.props.children).find(
+            (child): child is React.ReactElement<TableProps> =>
+              React.isValidElement<TableProps>(child) && child.type === Table
+          );
+          expect(table?.props.enableVirtualization).toBe(enabled);
+        }
+      };
+
+      await waitFor(() => expectVirtualization(true));
+      act(() => changeListener?.({ matches: true } as MediaQueryListEvent));
+      expectVirtualization(false);
+      act(() => changeListener?.({ matches: false } as MediaQueryListEvent));
+      expectVirtualization(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 
   it('opens the modal from a player name in the summary', async () => {
     openModal.mockClear();

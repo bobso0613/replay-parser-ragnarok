@@ -45,7 +45,7 @@ const HorizontalTabs = ({
   };
 
   return (
-    <div className={`space-y-4 rounded-md border border-slate-700 p-1 ${className}`}>
+    <div className={`min-w-0 space-y-4 rounded-md border border-slate-700 p-1 ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 px-2 pb-2">
         <div className="flex flex-wrap items-center gap-1 overflow-x-auto">
           {tabs.map((tab) => {
@@ -70,7 +70,7 @@ const HorizontalTabs = ({
         {extraContent ? <div className="min-w-0 truncate px-2">{extraContent}</div> : null}
       </div>
 
-      <div className="rounded-b-md p-4">
+      <div className="min-w-0 rounded-b-md p-2 md:p-4">
         {isPending ? (
           <SectionLoading />
         ) : (

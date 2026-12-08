@@ -67,8 +67,13 @@ export const Home = () => {
       setParsedReplay(null);
       setIsError(true);
     } finally {
-      normalizeReplayPath();
-      setReplayIsParsing(false);
+      try {
+        normalizeReplayPath();
+      } catch (error) {
+        console.error('Unable to normalize replay path after parsing the replay:', error);
+      } finally {
+        setReplayIsParsing(false);
+      }
     }
   };
 
@@ -92,11 +97,18 @@ export const Home = () => {
     }
   };
 
+  const handleUnexpectedParseError = (error: unknown) => {
+    console.error('Unexpected error while parsing the replay:', error);
+    setParsedReplay(null);
+    setIsError(true);
+    setReplayIsParsing(false);
+  };
+
   const handleClick = () => {
     const controller = new AbortController();
 
     if (selectedFiles.length > 0) {
-      parseReplayFile(selectedFiles[0], controller);
+      parseReplayFile(selectedFiles[0], controller).catch(handleUnexpectedParseError);
     }
 
     return () => controller.abort('unmounted');
@@ -106,10 +118,10 @@ export const Home = () => {
     const controller = new AbortController();
 
     if (replayOutputId) {
-      parseReplayByOutputId(replayOutputId, controller);
+      parseReplayByOutputId(replayOutputId, controller).catch(handleUnexpectedParseError);
       return () => controller.abort('unmounted');
     } else if (selectedFiles.length > 0) {
-      parseReplayFile(selectedFiles[0], controller);
+      parseReplayFile(selectedFiles[0], controller).catch(handleUnexpectedParseError);
     }
 
     return () => controller.abort('unmounted');
@@ -117,7 +129,7 @@ export const Home = () => {
 
   return (
     <ModalProvider>
-      <div className="grid xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 xs:grid-cols-1">
+      <div className="grid min-w-0 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <InputUpload
           onChange={handleFileUpload}
           onFilesSelected={setSelectedFiles}

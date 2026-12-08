@@ -72,6 +72,8 @@ The coverage command enforces a minimum of 80% for global statements, branches, 
 
 `Home` mounts a shared `ModalProvider` that makes modal controls available to replay breakdown content through `useModal`. Player names and their job-icon tooltip triggers in `ReplayBreakdown` are keyboard-accessible and open the shared modal. The current integration displays placeholder title and body content until player-detail content is added.
 
+On mobile, replay breakdown tables flow with the page instead of using virtualized vertical scrolling. Wide tables can still be scrolled horizontally, and player details scroll within their dialog.
+
 ```tsx
 const { openModal } = useModal();
 
@@ -87,6 +89,10 @@ openModal({
 
 The page renders three columns above the wave table: **Filters** contains the four checkboxes, **Legend** shows one row per `REMINDER_NOTES` entry, and **Current MVP** shows the image, name, and ID of the active weekly MVP selected from the final wave's `randomPool` by `getCurrentEntryIndex`. Below them is a compact, virtualised `Table` with `Wave`, `Mobs`, `MVPs`, and `Notes` columns. A wave with a `randomPool` also displays that selected MVP in its MVPs cell instead of its fixed MVP list.
 
+A separate **Wave N Boss Pool** table below the wave table lists every candidate in the final wave's `randomPool`, including its thumbnail and ID, and highlights the current weekly selection.
+
+On mobile viewports (below Tailwind's `md` breakpoint, detected via `useIsMobile`) the page flows naturally instead of fitting the viewport: the three columns stack vertically, the wave table renders without virtualization so the whole page scrolls as one, and the meteor timer iframe gets a fixed height below the guide content.
+
 - **Show only dangerous floor waves** (`showOnlyDangerousFloorWaves`) — keeps only waves flagged `isDangerousFloor`.
 - **Only show MVPs (except dangerous floors)** (`getMvpOnlyMonsters`) — shows only MVP monsters per wave, falling back to a generic "Mobs" label when a wave has monsters but no MVP; dangerous floor waves always show their full monster list.
 - **Merge skippable waves into next wave** (`mergeSkippableWaves`) — folds monsters from consecutive `isSkippable` waves into the next kept wave.
@@ -101,6 +107,8 @@ const { waves, isLoading, hasError, reload } = useBastionMobs();
 ## Botbito Discord Legal Pages
 
 The Botbito Discord legal pages are available at `/botbito-discord/terms-of-service` and `/botbito-discord/privacy-policy`. Their content is loaded at runtime from [public/botbito-discord-legal.json](public/botbito-discord-legal.json), so wording can be updated without changing the React component.
+
+Legal documents use the shared page scroller and wrap long text on narrow screens.
 
 Each document has a `title`, `lastUpdated`, `intro`, and ordered `sections`. A section contains a `heading` and an array of `paragraphs`. Keep this structure when editing the JSON so the legal page can render the document correctly.
 
@@ -200,6 +208,7 @@ This separation enables high-coverage testing while respecting jsdom limitations
 - 🗺️ `src/routes/` - router configuration and route entry points
 - 🎣 `src/hooks/` - custom React hooks:
   - 🏷️ `usePageTitle.ts` - synchronizes the browser title and header logo text with the active route
+  - 📱 `useIsMobile.ts` - tracks whether the viewport is below Tailwind's `md` breakpoint via `matchMedia`
 - 🔌 `src/services/` - API or data service logic
 - 📚 `src/types/` - shared TypeScript type definitions:
   - 🎮 `parsed-replay.ts` - replay data types

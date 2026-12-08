@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import PlayerDetailContent from './PlayerDetailContent';
 
 class ResizeObserverStub {
@@ -61,6 +61,25 @@ const props = {
 };
 
 describe('PlayerDetailContent', () => {
+  it('renders monster rows in the table rather than a nested virtual list on mobile', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockReturnValue({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })
+    );
+    try {
+      render(<PlayerDetailContent {...props} />);
+      expect(screen.getByText('Poring x 1').closest('table')).toBe(
+        screen.getByText('Monster Name').closest('table')
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('renders the supplied player details in each section', () => {
     const { container } = render(<PlayerDetailContent {...props} />);
 

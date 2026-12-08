@@ -71,7 +71,7 @@ export const BotbitoDiscordLegalPage = ({ title }: BotbitoDiscordLegalPageProps)
   }, [title]);
 
   return (
-    <section aria-label={`Botbito Discord ${title}`} className="w-full">
+    <section aria-label={`Botbito Discord ${title}`} className="w-full [overflow-wrap:anywhere]">
       <h2 className="text-center font-semibold text-slate-100">Botbito Discord</h2>
       <h3 className="text-center text-lg font-semibold text-slate-100">{title}</h3>
       {document && (

@@ -24,6 +24,11 @@ describe('Spinner', () => {
     expect(container.querySelector('svg')).toBeDefined();
   });
 
+  it('hides the decorative spinner from assistive technology', () => {
+    const { container } = render(React.createElement(Spinner));
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('should use default size when not provided', () => {
     const { container } = render(React.createElement(Spinner));
     const svg = container.querySelector('svg');
