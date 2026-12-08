@@ -70,6 +70,7 @@ const okResponse = (body: unknown) =>
 describe('BastionGuide', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     vi.stubGlobal('fetch', vi.fn());
   });
 
@@ -288,5 +289,31 @@ describe('BastionGuide', () => {
     screen.getByText('Click me to retry').click();
 
     await waitFor(() => expect(screen.getByText('Wave')).toBeInTheDocument());
+  });
+
+  it('flows naturally on mobile viewports with a non-virtualized table', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockReturnValue({
+        matches: true,
+        media: '(max-width: 767px)',
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })
+    );
+    vi.mocked(fetch).mockResolvedValue(okResponse(waves));
+
+    const { container } = render(<BastionGuide />);
+
+    await waitFor(() => expect(screen.getByText('Poring')).toBeInTheDocument());
+
+    // No fixed viewport height — the page grows with its content and scrolls naturally.
+    const grid = container.firstElementChild as HTMLElement;
+    expect(grid.style.height).toBe('');
+
+    // Non-virtualized: data rows live in the same table as the header row.
+    expect(screen.getByText('Poring').closest('table')).toBe(
+      screen.getByText('Wave').closest('table')
+    );
   });
 });

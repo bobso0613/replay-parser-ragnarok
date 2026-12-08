@@ -2,6 +2,7 @@ import Table from '@/components/Table';
 import SectionLoading from '@/components/SectionLoading';
 import ErrorDetails from '@/components/ErrorDetails';
 import { BastionMobsProvider, useBastionMobs } from '@/contexts/BastionMobsContext';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { useEffect, useRef, useState } from 'react';
 import { calculateViewportHeight, getElementHeight } from '@/utils/table-utils';
 import { MONSTER_IMAGE_URL, TOOLTIP_POSITION } from '@/constants/index.ts';
@@ -74,7 +75,9 @@ const renderMonsterList = (monsters: BastionMonster[] | 'GENERIC') => {
  *
  * 1. **Loading** — {@link SectionLoading} is shown while `bastion_mobs.json` is being fetched.
  * 2. **Error** — {@link ErrorDetails} is shown with a retry button wired to `reload`.
- * 3. **Loaded** — three columns above a virtualised {@link Table}: "Filters" contains four
+ * 3. **Loaded** — three columns (stacked vertically on mobile) above a {@link Table}
+ *    that is virtualised on `md`+ viewports and rendered as a plain table on mobile
+ *    ({@link useIsMobile}) so the page scrolls naturally: "Filters" contains four
  *    checkboxes, "Legend" lists {@link REMINDER_NOTES}, and "Current MVP" shows the image,
  *    name, and ID of the weekly MVP selected from the final wave's `randomPool`:
  *    - Show only dangerous floor waves ({@link showOnlyDangerousFloorWaves}).
@@ -91,6 +94,7 @@ const renderMonsterList = (monsters: BastionMonster[] | 'GENERIC') => {
  */
 const BastionWaveTable = () => {
   const { waves, isLoading, hasError, reload } = useBastionMobs();
+  const isMobile = useIsMobile();
   const [mergeSkippable, setMergeSkippable] = useState(false);
   const [hideEarlyWaves, setHideEarlyWaves] = useState(false);
   const [showOnlyDangerous, setShowOnlyDangerous] = useState(false);
@@ -112,9 +116,9 @@ const BastionWaveTable = () => {
   const mvpPoolDisplay = mvpPool[getCurrentEntryIndex(mvpPool.length)];
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex flex-row gap-2">
-        <div className="w-1/3 flex flex-col gap-2 text-slate-300">
+    <div className="flex flex-col md:h-full">
+      <div className="flex flex-col gap-4 md:flex-row md:gap-2">
+        <div className="w-full md:w-1/3 flex flex-col gap-2 text-slate-300">
           <strong>Filters:</strong>
           <label className="mb-2 flex w-fit items-center gap-2 text-sm text-slate-200">
             <input
@@ -149,7 +153,7 @@ const BastionWaveTable = () => {
             Hide waves 1-55 (except dangerous floors)
           </label>
         </div>
-        <div className="w-1/3 gap-2  flex flex-col text-slate-300">
+        <div className="w-full md:w-1/3 gap-2  flex flex-col text-slate-300">
           <strong>Legend:</strong>
           {Object.values(REMINDER_NOTES).map(({ emoji, label }) => (
             <span key={label} className="flex items-center text-sm gap-1.5">
@@ -158,7 +162,7 @@ const BastionWaveTable = () => {
             </span>
           ))}
         </div>
-        <div className="w-1/3 flex flex-col gap-2 text-slate-300">
+        <div className="w-full md:w-1/3 flex flex-col gap-2 text-slate-300">
           <strong>Current MVP:</strong>
           <p className="flex flex-col items-center gap-1">
             <img
@@ -182,7 +186,7 @@ const BastionWaveTable = () => {
             Notes
           </div>,
         ]}
-        enableVirtualization
+        enableVirtualization={!isMobile}
         virtualColumnWeights={[0.5, 3.5, 1.5, 1]}
         virtualRowHeight={30}
         virtualTableHeight={2000}
@@ -299,16 +303,25 @@ const MvpPoolTable = () => {
  *    {@link BastionMobsProvider} and renders it as a virtualised {@link Table},
  *    with the final wave's boss pool listed below it by {@link MvpPoolTable}.
  *
- * 2. **Viewport fitting** — the outer grid measures its own top offset and the site
- *    footer's height on mount/resize so its content fills the remaining viewport
- *    space above the footer, matching the `fitViewport` behaviour used by {@link Table}.
+ * 2. **Viewport fitting** — on `md`+ viewports the outer grid measures its own top offset
+ *    and the site footer's height on mount/resize so its content fills the remaining
+ *    viewport space above the footer, matching the `fitViewport` behaviour used by
+ *    {@link Table}. On mobile viewports ({@link useIsMobile}) the grid instead grows with
+ *    its content, the wave table renders without virtualization, and the whole page
+ *    scrolls naturally instead of using nested scroll areas.
  *
  */
 export const BastionGuide = () => {
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
   const [sectionHeight, setSectionHeight] = useState<number>();
 
   useEffect(() => {
+    if (isMobile) {
+      setSectionHeight(undefined);
+      return undefined;
+    }
+
     const updateHeight = () => {
       if (!wrapperRef.current) {
         return;
@@ -343,7 +356,7 @@ export const BastionGuide = () => {
       resizeObserver.disconnect();
       window.removeEventListener('resize', updateHeight);
     };
-  }, []);
+  }, [isMobile]);
 
   return (
     <div
@@ -351,13 +364,13 @@ export const BastionGuide = () => {
       className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-[8fr_3fr]"
       style={sectionHeight ? { height: `${sectionHeight}px` } : undefined}
     >
-      <section aria-label="Bastion guide content" className="h-full overflow-y-auto">
+      <section aria-label="Bastion guide content" className="md:h-full md:overflow-y-auto">
         <BastionMobsProvider>
           <BastionWaveTable />
           <MvpPoolTable />
         </BastionMobsProvider>
       </section>
-      <section className="h-full overflow-hidden">
+      <section className="h-150 md:h-full overflow-hidden">
         <iframe
           title="Meteor timer"
           src="/meteor_timer.html"

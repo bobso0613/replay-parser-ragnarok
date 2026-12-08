@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { MONSTER_IMAGE_URL, TEXT_IMAGE_VARIANTS, TOOLTIP_POSITION } from '@/constants/index.ts';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import type { IPlayerHighestDamage } from '@/types';
 import { getMonsterName } from '@/utils';
 import commaNumber from 'comma-number';
@@ -82,7 +83,7 @@ const renderStatisticValue = (statistic: PlayerDetailStat): ReactNode => {
   ) {
     const highestBurst = statistic.value;
     return (
-      <div className="flex items-center gap-1 whitespace-nowrap">
+      <div className="flex flex-wrap items-center gap-1 md:whitespace-nowrap">
         {formatDamage(highestBurst.damage)}
         <TextImage
           textBefore={<i>using</i>}
@@ -121,7 +122,8 @@ const NestedHeader = ({ headers, columnWidths }: NestedHeaderProps) => (
 
 /**
  * Presentational player-detail layout rendered inside the shared modal.
- * All display data is supplied by the parent.
+ * All display data is supplied by the parent. On mobile, monster rows scroll
+ * with the modal body instead of using a virtualized vertical list.
  *
  * @param props - {@link PlayerDetailContentProps}
  * @returns Player statistics, skills, items, and monster sections.
@@ -139,6 +141,7 @@ const PlayerDetailContent = ({
   monstersKilled,
 }: PlayerDetailContentProps) => {
   const [monsterMode, setMonsterMode] = useState(0);
+  const isMobile = useIsMobile();
   const filteredMonsters = monstersKilled.filter((monster) => {
     if (monsterMode === 0) {
       return true;
@@ -151,9 +154,9 @@ const PlayerDetailContent = ({
     <div className="flex flex-col gap-8" data-player-id={playerId}>
       <section>
         <h3 className="mb-3 text-xl font-semibold">Statistics</h3>
-        <dl className="grid gap-x-8 gap-y-1 border p-4 sm:grid-cols-2 rounded-lg border-slate-200/50 ">
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-1 border p-4 sm:grid-cols-2 rounded-lg border-slate-200/50 ">
           {statistics.map((statistic) => (
-            <div key={statistic.label} className="flex gap-1">
+            <div key={statistic.label} className="flex flex-wrap gap-1">
               <dt className="font-semibold">{statistic.label}:</dt>
               <dd>{renderStatisticValue(statistic)}</dd>
             </div>
@@ -177,7 +180,7 @@ const PlayerDetailContent = ({
           ))}
         </div>
       </section>
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <section>
           <h3 className="mb-3 text-xl font-semibold">Offensive Skills</h3>
           <Table
@@ -262,7 +265,7 @@ const PlayerDetailContent = ({
               />
             </div>,
           ]}
-          enableVirtualization
+          enableVirtualization={!isMobile}
           virtualColumnWeights={[1, 2, 2, 2, 4]}
           virtualRowHeight={260}
           virtualTableHeight={800}

@@ -12,6 +12,7 @@ import StickyButton from './StickyButton';
 import TextImage from './TextImage';
 import { MONSTER_IMAGE_URL, TEXT_IMAGE_VARIANTS, TOOLTIP_POSITION } from '@/constants/index.ts';
 import { useModal } from '@/contexts/ModalContext';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import Tooltip from './Tooltip';
 
 type TabContentWithStickyProps = {
@@ -99,11 +100,13 @@ const TabContentWithSticky: React.FC<TabContentWithStickyProps> = ({ children })
  * Data transformation from raw API output is performed by {@link parseReplayOutput}.
  * Player labels and their job-icon tooltip triggers open the shared modal with
  * the selected player's detail content.
+ * Breakdown tables scroll with the page on mobile and are virtualized on larger screens.
  *
  * @param props - {@link ReplayBreakdownProps}
  */
 const ReplayBreakdown: React.FC<ReplayBreakdownProps> = ({ apiResponse = null, fileName = '' }) => {
   const { openModal } = useModal();
+  const isMobile = useIsMobile();
   const [isParsingDone, setIsParsingDone] = React.useState<boolean>(false);
   const [isLinkCopied, setIsLinkCopied] = React.useState<boolean>(false);
   const [replayToDisplay, setReplayToDisplay] = React.useState<IParsedReplay | null>(null);
@@ -185,7 +188,7 @@ const ReplayBreakdown: React.FC<ReplayBreakdownProps> = ({ apiResponse = null, f
   }, [replayToDisplay]);
 
   return isParsingDone && replayToDisplay ? (
-    <div className="flex flex-col">
+    <div className="flex min-w-0 flex-col">
       <HorizontalTabs
         extraContent={
           <div className="flex min-w-0 items-center gap-3">
@@ -209,7 +212,7 @@ const ReplayBreakdown: React.FC<ReplayBreakdownProps> = ({ apiResponse = null, f
               <div className="flex flex-col gap-4">
                 <h2 className="text-slate-200">Summary</h2>
                 <div className="flex flex-col md:flex-row gap-4">
-                  <div className="basis-full md:basis-1/2">
+                  <div className="min-w-0 basis-full md:basis-1/2">
                     <h3 className="text-slate-200 text-xl">Top Damage</h3>
                     <Table
                       headers={['Player Name', 'Total Damage', 'MVP Damage', 'Highest Burst']}
@@ -240,7 +243,7 @@ const ReplayBreakdown: React.FC<ReplayBreakdownProps> = ({ apiResponse = null, f
                       className="w-full"
                     />
                   </div>
-                  <div className="basis-full md:basis-1/2">
+                  <div className="min-w-0 basis-full md:basis-1/2">
                     <h3 className="text-slate-200 text-xl">Top MVPs</h3>
                     <Table
                       headers={['Player Name', 'Total MVPs']}
@@ -265,7 +268,7 @@ const ReplayBreakdown: React.FC<ReplayBreakdownProps> = ({ apiResponse = null, f
                   </div>
                 </div>
                 <div className="flex flex-col md:flex-row gap-4 mt-4">
-                  <div className="basis-full md:basis-1/2">
+                  <div className="min-w-0 basis-full md:basis-1/2">
                     <h3 className="text-slate-200 text-xl">Top Deaths</h3>
                     <Table
                       headers={['Player Name', 'Total Deaths']}
@@ -288,7 +291,7 @@ const ReplayBreakdown: React.FC<ReplayBreakdownProps> = ({ apiResponse = null, f
                       className="w-full"
                     />
                   </div>
-                  <div className="basis-full md:basis-1/2">
+                  <div className="min-w-0 basis-full md:basis-1/2">
                     <h3 className="text-slate-200 text-xl">Top Skill Usage</h3>
                     <Table
                       headers={['Player Name', 'Total Skill Usage']}
@@ -340,7 +343,7 @@ const ReplayBreakdown: React.FC<ReplayBreakdownProps> = ({ apiResponse = null, f
                       />
                     </div>,
                   ]}
-                  enableVirtualization
+                  enableVirtualization={!isMobile}
                   virtualColumnWeights={[1, 1, 1, 1, 3]}
                   virtualRowHeight={220}
                   virtualTableHeight={virtualTableHeight}
@@ -455,7 +458,7 @@ const ReplayBreakdown: React.FC<ReplayBreakdownProps> = ({ apiResponse = null, f
                       />
                     </div>,
                   ]}
-                  enableVirtualization
+                  enableVirtualization={!isMobile}
                   virtualColumnWeights={[1, 2, 2, 4, 3]}
                   virtualRowHeight={260}
                   virtualTableHeight={virtualTableHeight}
@@ -619,7 +622,7 @@ const ReplayBreakdown: React.FC<ReplayBreakdownProps> = ({ apiResponse = null, f
                       />
                     </div>,
                   ]}
-                  enableVirtualization
+                  enableVirtualization={!isMobile}
                   virtualColumnWeights={[1, 1, 1, 1]}
                   virtualRowHeight={180}
                   virtualTableHeight={virtualTableHeight}
@@ -699,7 +702,7 @@ const ReplayBreakdown: React.FC<ReplayBreakdownProps> = ({ apiResponse = null, f
                       />
                     </div>,
                   ]}
-                  enableVirtualization
+                  enableVirtualization={!isMobile}
                   virtualColumnWeights={[2, 2, 2]}
                   virtualRowHeight={180}
                   virtualTableHeight={virtualTableHeight}

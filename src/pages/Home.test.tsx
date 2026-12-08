@@ -65,4 +65,40 @@ describe('Home', () => {
     fireEvent.change(input, { target: { files: [new File(['data'], 'replay.rrf')] } });
     await waitFor(() => expect(services.fetchReplayApi).toHaveBeenCalled());
   });
+
+  it('handles unexpected errors during path normalization, including on retry', async () => {
+    const originalUrl = window.location.href;
+    window.history.pushState({}, '', '/unexpected-path');
+    const failure = new Error('history unavailable');
+    const replaceState = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {
+      throw failure;
+    });
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(services.fetchReplayApi).mockResolvedValue(replay);
+
+    try {
+      render(
+        <MemoryRouter>
+          <Home />
+        </MemoryRouter>
+      );
+      fireEvent.change(screen.getByLabelText(/Select file/), {
+        target: { files: [new File(['data'], 'replay.rrf')] },
+      });
+
+      expect(
+        await screen.findByText('An error occurred while parsing the replay.')
+      ).toBeInTheDocument();
+      expect(screen.queryByText('Parsing your replay. Please wait.')).not.toBeInTheDocument();
+      expect(logError).toHaveBeenCalledWith('Unexpected error while parsing the replay:', failure);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Click me to retry' }));
+      await waitFor(() => expect(logError).toHaveBeenCalledTimes(2));
+      expect(screen.getByText('An error occurred while parsing the replay.')).toBeInTheDocument();
+    } finally {
+      replaceState.mockRestore();
+      logError.mockRestore();
+      window.history.replaceState({}, '', originalUrl);
+    }
+  });
 });
