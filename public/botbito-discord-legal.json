@@ -97,8 +97,8 @@
       {
         "heading": "Sharing and disclosure",
         "paragraphs": [
-          "The Bot does not sell personal information. Information is disclosed through Discord only when needed to deliver a command response, direct message, signup-sheet interaction, payout or tip result, participant notification, payout summary or statistic, or scheduled announcement, according to the visibility selected by the command and the permissions of the requesting member. Payout and tip results may identify member names or amounts. Signup-sheet rosters, notes, schedules, and participant status may be visible to members who can view the signup channel and its messages.",
-          "Payout source data is accessed through the configured Google Sheets integration. Discord and Google process information under their respective terms and privacy policies."
+          "The Bot does not sell personal information. Information is disclosed through Discord only when needed to deliver a command response, direct message, signup-sheet interaction, payout or tip result, participant notification, payout summary or statistic, scheduled announcement, or payout-forum export, according to the visibility selected by the command and the permissions of the requesting member. Payout and tip results may identify member names or amounts. Signup-sheet and exported rosters, notes, schedules, run or vendor details, and participant status may be visible to members who can view the relevant channel, forum, or messages.",
+          "Payout source data is accessed through the configured Google Sheets integration. When a payout worksheet is configured, the Bot also sends run, vendor, and participant roster information to the mapped payout worksheet and may read worksheet data needed to update it. Discord and Google process information under their respective terms and privacy policies."
         ]
       },
       {
