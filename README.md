@@ -11,7 +11,7 @@ Replay Parser Ragnarok is a React + Vite frontend application for exploring Ragn
 - 📁 File upload with parsing and validation for replay data
 - 🧭 Route-based navigation through the app shell
 - 🧭 Base-path aware routing for subpath deployments via `VITE_BASE_PATH`
-- 🏷️ Route-aware browser titles and header branding (`Replay Parser`, `Bastion Guide`, and `Botbito Discord`)
+- 🏷️ Route-aware browser titles and header branding (`Replay Parser` and `Bastion Guide`)
 - ⚡ Lazy-loaded background images for optimized performance
 - 🔧 Keep shared logic in hooks, services, utilities, and constants
 - 🔗 Dynamic API response field mapping for flexible data handling
@@ -104,14 +104,6 @@ Rows flagged `isMvpFloor` get a soft yellow background applied to the whole row 
 const { waves, isLoading, hasError, reload } = useBastionMobs();
 ```
 
-## Botbito Discord Legal Pages
-
-The Botbito Discord legal pages are available at `/botbito-discord/terms-of-service` and `/botbito-discord/privacy-policy`. Their content is loaded at runtime from [public/botbito-discord-legal.json](public/botbito-discord-legal.json), so wording can be updated without changing the React component.
-
-Legal documents use the shared page scroller and wrap long text on narrow screens.
-
-Each document has a `title`, `lastUpdated`, `intro`, and ordered `sections`. A section contains a `heading` and an array of `paragraphs`. Keep this structure when editing the JSON so the legal page can render the document correctly.
-
 ## 📚 API Documentation
 
 JSDoc-style HTML documentation is generated from TypeScript source files using [TypeDoc](https://typedoc.org/).
@@ -201,7 +193,7 @@ This separation enables high-coverage testing while respecting jsdom limitations
   - 🦴 `SkeletonLoader.tsx` - skeleton loader for content placeholders
   - 🚫 `PlaceholderDetails.tsx` - placeholder component for empty states
 - 🎨 `src/layouts/` - shared page/layout structures (`BaseLayout.tsx`)
-- 📄 `src/pages/` - route-level pages (`Home.tsx`, `BastionGuide.tsx`, `BotbitoDiscordLegalPage.tsx`)
+- 📄 `src/pages/` - route-level pages (`Home.tsx`, `BastionGuide.tsx`)
 - 🧵 `src/contexts/` - shared React context providers:
   - 🪟 `ModalContext.tsx` - application-level modal controls (`ModalProvider`, `useModal`)
   - 👹 `BastionMobsContext.tsx` - fetches and shares Bastion wave/monster data (`BastionMobsProvider`, `useBastionMobs`)
@@ -217,8 +209,7 @@ This separation enables high-coverage testing while respecting jsdom limitations
   - 🔄 `parse-replay-json.ts` - replay file parsing logic
 - ⚙️ `src/constants/` - shared constants and config values
 - 🎨 `src/assets/` - local static assets (SVG icons, etc.)
-- 📂 `public/` - public static files:
-  - 📜 `botbito-discord-legal.json` - editable Terms of Service and Privacy Policy content
+- 📂 `public/` - public static files
 - 📖 `README.md` - project documentation
 
 ## 📖 Usage
