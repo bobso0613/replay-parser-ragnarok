@@ -11,7 +11,7 @@ Replay Parser Ragnarok is a React + Vite frontend application for exploring Ragn
 - 📁 File upload with parsing and validation for replay data
 - 🧭 Route-based navigation through the app shell
 - 🧭 Base-path aware routing for subpath deployments via `VITE_BASE_PATH`
-- 🏷️ Route-aware browser titles and header branding (`Replay Parser`, `Bastion Guide`, and `Botbito Discord`)
+- 🏷️ Route-aware browser titles and header branding (`Replay Parser` and `Bastion Guide`)
 - ⚡ Lazy-loaded background images for optimized performance
 - 🔧 Keep shared logic in hooks, services, utilities, and constants
 - 🔗 Dynamic API response field mapping for flexible data handling
