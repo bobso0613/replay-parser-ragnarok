@@ -1,4 +1,8 @@
+import { lazy, Suspense } from 'react';
+
 import AppRouter from '@/routes/AppRouter';
+
+const StarfieldWarpBackground = lazy(() => import('@/components/StarfieldWarpBackground'));
 
 /**
  * Application root component.
@@ -8,7 +12,16 @@ import AppRouter from '@/routes/AppRouter';
  * swap the router implementation (e.g. for tests) without touching `main.tsx`.
  */
 const App = () => {
-  return <AppRouter />;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <StarfieldWarpBackground />
+      </Suspense>
+      <div className="relative z-10 min-h-screen">
+        <AppRouter />
+      </div>
+    </>
+  );
 };
 
 export default App;

@@ -54,6 +54,8 @@ body {
 }
 
 #root {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
@@ -63,23 +65,7 @@ body {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-
-  background:
-    linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)), url('/base-background-loading.jpg');
-
-  background-size: cover;
-  background-position: center;
-  background-repeat: repeat-y;
-  background-attachment: fixed;
-}
-#root.hd {
-  background:
-    linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)), url('/base-background.png');
-
-  background-size: cover;
-  background-position: center;
-  background-repeat: repeat-y;
-  background-attachment: fixed;
+  background-color: #06122d;
 }
 
 h1,

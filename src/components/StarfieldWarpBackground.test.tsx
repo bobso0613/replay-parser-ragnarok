@@ -1,0 +1,137 @@
+import { act, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import StarfieldWarpBackground from './StarfieldWarpBackground';
+
+const WEBGL_CONSTANTS = {
+  VERTEX_SHADER: 1,
+  FRAGMENT_SHADER: 2,
+  COMPILE_STATUS: 3,
+  LINK_STATUS: 4,
+  ARRAY_BUFFER: 5,
+  STATIC_DRAW: 6,
+  FLOAT: 7,
+  TRIANGLES: 8,
+};
+
+const createWebGlMock = () => {
+  const shader = {} as WebGLShader;
+  const program = {} as WebGLProgram;
+  const buffer = {} as WebGLBuffer;
+  const uniforms = new Map<string, WebGLUniformLocation>();
+
+  const gl = {
+    ...WEBGL_CONSTANTS,
+    createShader: vi.fn(() => shader),
+    shaderSource: vi.fn(),
+    compileShader: vi.fn(),
+    getShaderParameter: vi.fn(() => true),
+    getShaderInfoLog: vi.fn(),
+    deleteShader: vi.fn(),
+    createProgram: vi.fn(() => program),
+    attachShader: vi.fn(),
+    linkProgram: vi.fn(),
+    getProgramParameter: vi.fn(() => true),
+    getProgramInfoLog: vi.fn(),
+    deleteProgram: vi.fn(),
+    createBuffer: vi.fn(() => buffer),
+    deleteBuffer: vi.fn(),
+    bindBuffer: vi.fn(),
+    bufferData: vi.fn(),
+    getAttribLocation: vi.fn(() => 0),
+    enableVertexAttribArray: vi.fn(),
+    vertexAttribPointer: vi.fn(),
+    getUniformLocation: vi.fn((_program: WebGLProgram, name: string) => {
+      const location = { name } as WebGLUniformLocation;
+      uniforms.set(name, location);
+      return location;
+    }),
+    viewport: vi.fn(),
+    useProgram: vi.fn(),
+    uniform1f: vi.fn(),
+    uniform2f: vi.fn(),
+    uniform3f: vi.fn(),
+    drawArrays: vi.fn(),
+  };
+
+  return { buffer, gl, program, shader, uniforms };
+};
+
+describe('StarfieldWarpBackground', () => {
+  const observe = vi.fn();
+  const disconnect = vi.fn();
+  const cancelAnimationFrame = vi.fn();
+  let renderFrame: FrameRequestCallback | undefined;
+
+  beforeEach(() => {
+    renderFrame = undefined;
+    observe.mockClear();
+    disconnect.mockClear();
+    cancelAnimationFrame.mockClear();
+    vi.stubGlobal('WebGLRenderingContext', class WebGLRenderingContextStub {});
+    vi.stubGlobal(
+      'ResizeObserver',
+      class ResizeObserverStub {
+        observe = observe;
+        disconnect = disconnect;
+      }
+    );
+    vi.stubGlobal('cancelAnimationFrame', cancelAnimationFrame);
+    vi.stubGlobal(
+      'requestAnimationFrame',
+      vi.fn((callback: FrameRequestCallback) => {
+        renderFrame = callback;
+        return 41;
+      })
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('renders a decorative, non-focusable canvas', () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+
+    const { container } = render(<StarfieldWarpBackground />);
+    const canvas = container.querySelector('canvas');
+
+    expect(canvas).toHaveAttribute('aria-hidden', 'true');
+    expect(canvas).toHaveAttribute('tabindex', '-1');
+    expect(canvas).toHaveClass('pointer-events-none');
+  });
+
+  it('does not start animation when WebGL is unavailable', () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+
+    render(<StarfieldWarpBackground />);
+
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+    expect(observe).not.toHaveBeenCalled();
+  });
+
+  it('draws the configured scene and releases its resources on unmount', () => {
+    const { buffer, gl, program, shader, uniforms } = createWebGlMock();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(gl as never);
+
+    const { unmount } = render(<StarfieldWarpBackground />);
+
+    expect(renderFrame).toBeDefined();
+    act(() => renderFrame?.(1000));
+
+    expect(gl.uniform3f).toHaveBeenCalledWith(uniforms.get('uBaseColor'), 0.0235, 0.0706, 0.1765);
+    expect(gl.uniform3f).toHaveBeenCalledWith(uniforms.get('uAccentColor'), 0.9882, 0.8275, 0.302);
+    expect(gl.uniform1f).toHaveBeenCalledWith(uniforms.get('uScale'), 1.5);
+    expect(gl.drawArrays).toHaveBeenCalledWith(gl.TRIANGLES, 0, 6);
+
+    unmount();
+
+    expect(cancelAnimationFrame).toHaveBeenCalledWith(41);
+    expect(disconnect).toHaveBeenCalledOnce();
+    expect(gl.deleteBuffer).toHaveBeenCalledWith(buffer);
+    expect(gl.deleteShader).toHaveBeenCalledTimes(2);
+    expect(gl.deleteShader).toHaveBeenCalledWith(shader);
+    expect(gl.deleteProgram).toHaveBeenCalledWith(program);
+  });
+});
