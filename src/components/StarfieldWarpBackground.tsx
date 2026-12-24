@@ -310,16 +310,25 @@ const drawScene = (scene: StarfieldScene, elapsed: number) => {
 };
 
 /**
+ * Checks the motion preference when the browser exposes matchMedia.
+ * @returns True when the user prefers reduced motion.
+ */
+const prefersReducedMotion = () => {
+  const matchMedia = Reflect.get(window, 'matchMedia') as Window['matchMedia'] | undefined;
+  return matchMedia?.call(window, '(prefers-reduced-motion: reduce)').matches === true;
+};
+
+/**
  * Starts animation, observes canvas resizing, and returns cleanup logic.
  * @param scene - Initialized scene resources.
  * @returns Cleanup callback for observers, animation, and GPU resources.
  */
 const startScene = (scene: StarfieldScene) => {
   const { canvas, gl } = scene;
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const shouldReduceMotion = prefersReducedMotion();
   const resize = () => {
     resizeCanvas(canvas, gl);
-    if (prefersReducedMotion === true) {
+    if (shouldReduceMotion) {
       drawScene(scene, 0);
     }
   };
@@ -342,7 +351,7 @@ const startScene = (scene: StarfieldScene) => {
     drawScene(scene, (now - start) * 0.001);
     animationFrame = requestAnimationFrame(render);
   };
-  if (prefersReducedMotion !== true) {
+  if (!shouldReduceMotion) {
     animationFrame = requestAnimationFrame(render);
   }
 

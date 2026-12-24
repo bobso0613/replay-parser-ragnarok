@@ -166,6 +166,16 @@ describe('StarfieldWarpBackground', () => {
     expect(gl.drawArrays).toHaveBeenCalledTimes(2);
     expect(gl.viewport).toHaveBeenCalledTimes(2);
   });
+
+  it('falls back to animation when matchMedia is unavailable', () => {
+    vi.stubGlobal('matchMedia', undefined);
+    const { gl } = createWebGlMock();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(gl as never);
+
+    render(<StarfieldWarpBackground />);
+
+    expect(requestAnimationFrame).toHaveBeenCalledOnce();
+  });
 });
 
 describe('StarfieldWarpBackground setup failures', () => {
