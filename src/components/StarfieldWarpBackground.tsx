@@ -133,7 +133,11 @@ const createProgram = (
   vertexShader: WebGLShader,
   fragmentShader: WebGLShader
 ) => {
-  const program = gl.createProgram();
+  const program = gl.createProgram() as WebGLProgram | null;
+  if (program === null) {
+    console.error('Unable to create the starfield WebGL program.');
+    return null;
+  }
 
   gl.attachShader(program, vertexShader);
   gl.attachShader(program, fragmentShader);
@@ -160,6 +164,20 @@ const resizeCanvas = (canvas: HTMLCanvasElement, gl: WebGLRenderingContext) => {
   gl.viewport(0, 0, canvas.width, canvas.height);
 };
 
+interface StarfieldUniforms {
+  time: WebGLUniformLocation | null;
+  resolution: WebGLUniformLocation | null;
+  mouse: WebGLUniformLocation | null;
+  baseColor: WebGLUniformLocation | null;
+  accentColor: WebGLUniformLocation | null;
+  speed: WebGLUniformLocation | null;
+  intensity: WebGLUniformLocation | null;
+  scale: WebGLUniformLocation | null;
+  offset: WebGLUniformLocation | null;
+  mouseInfluence: WebGLUniformLocation | null;
+  grain: WebGLUniformLocation | null;
+}
+
 interface StarfieldScene {
   canvas: HTMLCanvasElement;
   gl: WebGLRenderingContext;
@@ -167,19 +185,7 @@ interface StarfieldScene {
   fragmentShader: WebGLShader;
   program: WebGLProgram;
   buffer: WebGLBuffer;
-  uniforms: {
-    time: WebGLUniformLocation | null;
-    resolution: WebGLUniformLocation | null;
-    mouse: WebGLUniformLocation | null;
-    baseColor: WebGLUniformLocation | null;
-    accentColor: WebGLUniformLocation | null;
-    speed: WebGLUniformLocation | null;
-    intensity: WebGLUniformLocation | null;
-    scale: WebGLUniformLocation | null;
-    offset: WebGLUniformLocation | null;
-    mouseInfluence: WebGLUniformLocation | null;
-    grain: WebGLUniformLocation | null;
-  };
+  uniforms: StarfieldUniforms;
 }
 
 /**
@@ -214,6 +220,23 @@ const getUniformLocations = (gl: WebGLRenderingContext, program: WebGLProgram) =
 });
 
 /**
+ * Uploads uniform values that remain constant for the scene lifetime.
+ * @param gl - Active WebGL rendering context.
+ * @param uniforms - Resolved shader uniform locations.
+ */
+const setConstantUniforms = (gl: WebGLRenderingContext, uniforms: StarfieldUniforms) => {
+  gl.uniform2f(uniforms.mouse, 0.5, 0.5);
+  gl.uniform3f(uniforms.baseColor, 0.0235, 0.0706, 0.1765);
+  gl.uniform3f(uniforms.accentColor, 0.9882, 0.8275, 0.302);
+  gl.uniform1f(uniforms.speed, 0.05);
+  gl.uniform1f(uniforms.intensity, 0.35);
+  gl.uniform1f(uniforms.scale, 1.5);
+  gl.uniform2f(uniforms.offset, 0, 0);
+  gl.uniform1f(uniforms.mouseInfluence, 0);
+  gl.uniform1f(uniforms.grain, 0);
+};
+
+/**
  * Compiles shaders and prepares the full-screen geometry for rendering.
  * @param canvas - Target canvas.
  * @param gl - Active WebGL rendering context.
@@ -223,8 +246,12 @@ const createScene = (canvas: HTMLCanvasElement, gl: WebGLRenderingContext) => {
   const vertexShader = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER_SOURCE);
   const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SOURCE);
   if (vertexShader === null || fragmentShader === null) {
-    if (vertexShader !== null) gl.deleteShader(vertexShader);
-    if (fragmentShader !== null) gl.deleteShader(fragmentShader);
+    if (vertexShader !== null) {
+      gl.deleteShader(vertexShader);
+    }
+    if (fragmentShader !== null) {
+      gl.deleteShader(fragmentShader);
+    }
     return null;
   }
 
@@ -235,9 +262,12 @@ const createScene = (canvas: HTMLCanvasElement, gl: WebGLRenderingContext) => {
     return null;
   }
 
-  const buffer = gl.createBuffer();
+  const buffer = gl.createBuffer() as WebGLBuffer | null;
   const position = gl.getAttribLocation(program, 'aPos');
-  if (position < 0) {
+  if (buffer === null || position < 0) {
+    if (buffer !== null) {
+      gl.deleteBuffer(buffer);
+    }
     gl.deleteShader(vertexShader);
     gl.deleteShader(fragmentShader);
     gl.deleteProgram(program);
@@ -250,6 +280,10 @@ const createScene = (canvas: HTMLCanvasElement, gl: WebGLRenderingContext) => {
   gl.enableVertexAttribArray(position);
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
 
+  const uniforms = getUniformLocations(gl, program);
+  gl.useProgram(program);
+  setConstantUniforms(gl, uniforms);
+
   return {
     canvas,
     gl,
@@ -257,33 +291,21 @@ const createScene = (canvas: HTMLCanvasElement, gl: WebGLRenderingContext) => {
     fragmentShader,
     program,
     buffer,
-    uniforms: getUniformLocations(gl, program),
+    uniforms,
   } satisfies StarfieldScene;
 };
 
 /**
  * Draws one starfield frame with the configured visual values.
  * @param scene - Initialized scene resources.
- * @param mouse - Normalized pointer coordinates sent to the shader.
- * @param mouse.x - Horizontal coordinate.
- * @param mouse.y - Vertical coordinate.
  * @param elapsed - Seconds elapsed since animation startup.
  */
-const drawScene = (scene: StarfieldScene, mouse: { x: number; y: number }, elapsed: number) => {
+const drawScene = (scene: StarfieldScene, elapsed: number) => {
   const { canvas, gl, program, uniforms } = scene;
 
   gl.useProgram(program);
   gl.uniform1f(uniforms.time, elapsed);
   gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
-  gl.uniform2f(uniforms.mouse, mouse.x, mouse.y);
-  gl.uniform3f(uniforms.baseColor, 0.0235, 0.0706, 0.1765);
-  gl.uniform3f(uniforms.accentColor, 0.9882, 0.8275, 0.302);
-  gl.uniform1f(uniforms.speed, 0.05);
-  gl.uniform1f(uniforms.intensity, 0.35);
-  gl.uniform1f(uniforms.scale, 1.5);
-  gl.uniform2f(uniforms.offset, 0, 0);
-  gl.uniform1f(uniforms.mouseInfluence, 0);
-  gl.uniform1f(uniforms.grain, 0);
   gl.drawArrays(gl.TRIANGLES, 0, 6);
 };
 
@@ -294,24 +316,42 @@ const drawScene = (scene: StarfieldScene, mouse: { x: number; y: number }, elaps
  */
 const startScene = (scene: StarfieldScene) => {
   const { canvas, gl } = scene;
-  const mouse = { x: 0.5, y: 0.5 };
-  const resize = () => resizeCanvas(canvas, gl);
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const resize = () => {
+    resizeCanvas(canvas, gl);
+    if (prefersReducedMotion === true) {
+      drawScene(scene, 0);
+    }
+  };
+  let animationFrame: number | null = null;
+  const onContextLost = (event: Event) => {
+    event.preventDefault();
+    if (animationFrame !== null) {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+    }
+  };
 
   resize();
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  canvas.addEventListener('webglcontextlost', onContextLost);
 
-  let animationFrame = 0;
   const start = performance.now();
   const render = (now: number) => {
-    drawScene(scene, mouse, (now - start) * 0.001);
+    drawScene(scene, (now - start) * 0.001);
     animationFrame = requestAnimationFrame(render);
   };
-  animationFrame = requestAnimationFrame(render);
+  if (prefersReducedMotion !== true) {
+    animationFrame = requestAnimationFrame(render);
+  }
 
   return () => {
-    cancelAnimationFrame(animationFrame);
+    if (animationFrame !== null) {
+      cancelAnimationFrame(animationFrame);
+    }
     observer.disconnect();
+    canvas.removeEventListener('webglcontextlost', onContextLost);
     releaseScene(scene);
   };
 };

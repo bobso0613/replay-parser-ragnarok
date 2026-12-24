@@ -57,40 +57,48 @@ const createWebGlMock = () => {
   return { buffer, gl, program, shader, uniforms };
 };
 
-describe('StarfieldWarpBackground', () => {
-  const observe = vi.fn();
-  const disconnect = vi.fn();
-  const cancelAnimationFrame = vi.fn();
-  let renderFrame: FrameRequestCallback | undefined;
+const observe = vi.fn();
+const disconnect = vi.fn();
+const cancelAnimationFrame = vi.fn();
+const matchMedia = vi.fn(() => ({ matches: false }) as MediaQueryList);
+let resizeCallback: ResizeObserverCallback | undefined;
+let renderFrame: FrameRequestCallback | undefined;
 
-  beforeEach(() => {
-    renderFrame = undefined;
-    observe.mockClear();
-    disconnect.mockClear();
-    cancelAnimationFrame.mockClear();
-    vi.stubGlobal('WebGLRenderingContext', class WebGLRenderingContextStub {});
-    vi.stubGlobal(
-      'ResizeObserver',
-      class ResizeObserverStub {
-        observe = observe;
-        disconnect = disconnect;
+beforeEach(() => {
+  resizeCallback = undefined;
+  renderFrame = undefined;
+  observe.mockClear();
+  disconnect.mockClear();
+  cancelAnimationFrame.mockClear();
+  vi.stubGlobal('WebGLRenderingContext', class WebGLRenderingContextStub {});
+  vi.stubGlobal(
+    'ResizeObserver',
+    class ResizeObserverStub {
+      constructor(callback: ResizeObserverCallback) {
+        resizeCallback = callback;
       }
-    );
-    vi.stubGlobal('cancelAnimationFrame', cancelAnimationFrame);
-    vi.stubGlobal(
-      'requestAnimationFrame',
-      vi.fn((callback: FrameRequestCallback) => {
-        renderFrame = callback;
-        return 41;
-      })
-    );
-  });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-  });
+      observe = observe;
+      disconnect = disconnect;
+    }
+  );
+  vi.stubGlobal('matchMedia', matchMedia);
+  vi.stubGlobal('cancelAnimationFrame', cancelAnimationFrame);
+  vi.stubGlobal(
+    'requestAnimationFrame',
+    vi.fn((callback: FrameRequestCallback) => {
+      renderFrame = callback;
+      return 41;
+    })
+  );
+});
 
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe('StarfieldWarpBackground', () => {
   it('renders a decorative, non-focusable canvas', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 
@@ -124,6 +132,14 @@ describe('StarfieldWarpBackground', () => {
     expect(gl.uniform3f).toHaveBeenCalledWith(uniforms.get('uAccentColor'), 0.9882, 0.8275, 0.302);
     expect(gl.uniform1f).toHaveBeenCalledWith(uniforms.get('uScale'), 1.5);
     expect(gl.drawArrays).toHaveBeenCalledWith(gl.TRIANGLES, 0, 6);
+    expect(gl.uniform3f).toHaveBeenCalledTimes(2);
+
+    const canvas = document.querySelector('canvas');
+    const contextLost = new Event('webglcontextlost', { cancelable: true });
+    canvas?.dispatchEvent(contextLost);
+
+    expect(contextLost.defaultPrevented).toBe(true);
+    expect(cancelAnimationFrame).toHaveBeenCalledWith(41);
 
     unmount();
 
@@ -133,5 +149,85 @@ describe('StarfieldWarpBackground', () => {
     expect(gl.deleteShader).toHaveBeenCalledTimes(2);
     expect(gl.deleteShader).toHaveBeenCalledWith(shader);
     expect(gl.deleteProgram).toHaveBeenCalledWith(program);
+  });
+
+  it('renders a static frame and redraws on resize when reduced motion is preferred', () => {
+    matchMedia.mockReturnValueOnce({ matches: true } as MediaQueryList);
+    const { gl } = createWebGlMock();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(gl as never);
+
+    render(<StarfieldWarpBackground />);
+
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+    expect(gl.drawArrays).toHaveBeenCalledOnce();
+
+    act(() => resizeCallback?.([], {} as ResizeObserver));
+
+    expect(gl.drawArrays).toHaveBeenCalledTimes(2);
+    expect(gl.viewport).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('StarfieldWarpBackground setup failures', () => {
+  it.each([
+    [
+      'shader allocation failure',
+      (mock: ReturnType<typeof createWebGlMock>) =>
+        mock.gl.createShader.mockReturnValueOnce(null as never),
+      false,
+      false,
+    ],
+    [
+      'shader compilation failure',
+      (mock: ReturnType<typeof createWebGlMock>) =>
+        mock.gl.getShaderParameter.mockReturnValueOnce(false),
+      false,
+      false,
+    ],
+    [
+      'program allocation failure',
+      (mock: ReturnType<typeof createWebGlMock>) =>
+        mock.gl.createProgram.mockReturnValueOnce(null as never),
+      false,
+      false,
+    ],
+    [
+      'program linking failure',
+      (mock: ReturnType<typeof createWebGlMock>) =>
+        mock.gl.getProgramParameter.mockReturnValueOnce(false),
+      true,
+      false,
+    ],
+    [
+      'buffer allocation failure',
+      (mock: ReturnType<typeof createWebGlMock>) =>
+        mock.gl.createBuffer.mockReturnValueOnce(null as never),
+      true,
+      false,
+    ],
+    [
+      'missing position attribute',
+      (mock: ReturnType<typeof createWebGlMock>) =>
+        mock.gl.getAttribLocation.mockReturnValueOnce(-1),
+      true,
+      true,
+    ],
+  ])('cleans up after %s', (_name, configure, deletesProgram, deletesBuffer) => {
+    const mock = createWebGlMock();
+    configure(mock);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(mock.gl as never);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    render(<StarfieldWarpBackground />);
+
+    expect(error).toHaveBeenCalled();
+    expect(mock.gl.deleteShader).toHaveBeenCalled();
+    if (deletesProgram === true) {
+      expect(mock.gl.deleteProgram).toHaveBeenCalled();
+    }
+    if (deletesBuffer === true) {
+      expect(mock.gl.deleteBuffer).toHaveBeenCalled();
+    }
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
   });
 });
