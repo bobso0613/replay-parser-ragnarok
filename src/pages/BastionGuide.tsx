@@ -373,7 +373,7 @@ export const BastionGuide = () => {
       <section className="h-150 md:h-full overflow-hidden">
         <iframe
           title="Meteor timer"
-          src="/meteor_timer.html"
+          src={`${import.meta.env.BASE_URL}meteor_timer.html`}
           className="block h-full w-full border-0"
         />
       </section>
