@@ -176,7 +176,7 @@ describe('BastionGuide', () => {
     await waitFor(() => expect(screen.getByText('Wave')).toBeInTheDocument());
     expect(screen.getByTitle('Meteor timer')).toHaveAttribute(
       'src',
-      `${import.meta.env.BASE_URL}/meteor_timer.html`
+      `${import.meta.env.BASE_URL}meteor_timer.html`
     );
   });
 

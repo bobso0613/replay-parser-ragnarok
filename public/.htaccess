@@ -1,7 +1,6 @@
 Options -Indexes
 
 RewriteEngine On
-RewriteBase /ragnarok-utils/
 
 RewriteRule ^index\.html$ - [L]
 
