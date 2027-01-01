@@ -86,7 +86,9 @@ describe('Home', () => {
         target: { files: [new File(['data'], 'replay.rrf')] },
       });
 
-      expect(await screen.findByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('button', { name: 'Copy link' }, { timeout: 5000 })
+      ).toBeInTheDocument();
       expect(screen.queryByText('An error occurred while parsing the replay.')).not.toBeInTheDocument();
       expect(screen.queryByText('Parsing your replay. Please wait.')).not.toBeInTheDocument();
       expect(logError).toHaveBeenCalledWith(

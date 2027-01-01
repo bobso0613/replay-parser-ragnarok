@@ -13,7 +13,6 @@ jobs:
   sonar:
     runs-on: ubuntu-latest
     env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       VITE_APPLICATION_NAME: Ragnarok Utilities
       VITE_BASE_PATH: /
       VITE_PARSER_URL: https://localhost:3000/parse
@@ -34,9 +33,11 @@ jobs:
       - run: npm run test:coverage
 
       - name: Run SonarCloud scan
-        if: env.SONAR_TOKEN != ''
+        if: github.event_name == 'push'
         uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
-      - name: Skip SonarCloud scan when token is unavailable
-        if: env.SONAR_TOKEN == ''
-        run: echo "::warning::Skipping SonarCloud scan because SONAR_TOKEN is not configured."
+      - name: Skip SonarCloud scan for pull requests
+        if: github.event_name == 'pull_request'
+        run: echo "::notice::SonarCloud scanning runs only after trusted branch pushes."
