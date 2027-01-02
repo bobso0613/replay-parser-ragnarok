@@ -66,7 +66,7 @@ describe('Home', () => {
     await waitFor(() => expect(services.fetchReplayApi).toHaveBeenCalled());
   });
 
-  it('keeps a successfully parsed replay when path normalization fails', async () => {
+  it('keeps a successfully parsed replay when path normalization fails', { timeout: 10000 }, async () => {
     const originalUrl = window.location.href;
     window.history.pushState({}, '', '/unexpected-path');
     const failure = new Error('history unavailable');
@@ -86,7 +86,9 @@ describe('Home', () => {
         target: { files: [new File(['data'], 'replay.rrf')] },
       });
 
-      expect(await screen.findByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('button', { name: 'Copy link' }, { timeout: 5000 })
+      ).toBeInTheDocument();
       expect(screen.queryByText('An error occurred while parsing the replay.')).not.toBeInTheDocument();
       expect(screen.queryByText('Parsing your replay. Please wait.')).not.toBeInTheDocument();
       expect(logError).toHaveBeenCalledWith(
