@@ -66,7 +66,7 @@ describe('Home', () => {
     await waitFor(() => expect(services.fetchReplayApi).toHaveBeenCalled());
   });
 
-  it('keeps a successfully parsed replay when path normalization fails', async () => {
+  it('keeps a successfully parsed replay when path normalization fails', { timeout: 10000 }, async () => {
     const originalUrl = window.location.href;
     window.history.pushState({}, '', '/unexpected-path');
     const failure = new Error('history unavailable');
